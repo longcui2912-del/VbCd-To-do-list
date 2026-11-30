@@ -237,100 +237,116 @@
       </div>
     </section>
 
-    <!-- Form thêm công việc mới -->
-    <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm mb-6">
-      <form id="todo-form" class="space-y-3">
-        <div>
-          <label for="todo-input" class="sr-only">Tiêu đề công việc</label>
-          <input
-            id="todo-input"
-            type="text"
-            placeholder="Tiêu đề công việc"
-            autocomplete="off"
-            class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-base font-medium text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
-          />
-        </div>
 
-        <div>
-          <label for="todo-desc-input" class="sr-only">Mô tả hoặc ghi chú chi tiết</label>
-          <textarea
-            id="todo-desc-input"
-            rows="2"
-            placeholder="Mô tả / Ghi chú chi tiết (tùy chọn, nhấn Ctrl+Enter để thêm nhanh)..."
-            class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"
-          ></textarea>
-        </div>
+<!-- Tiêu đề danh sách + nút mở form -->
+<div class="flex items-center justify-between gap-3 mb-3">
+  <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">
+    Công việc tối nay
+  </h2>
 
-        <!-- Chọn giờ nhanh buổi tối + Input giờ tùy chỉnh + Nút Thêm -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs text-slate-400 dark:text-slate-500 mr-0.5">Giờ nhắc:</span>
-            <button type="button" data-preset="19:30" class="preset-time-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-950 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
-              19:30
-            </button>
-            <button type="button" data-preset="20:30" class="preset-time-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-950 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
-              20:30
-            </button>
-            <button type="button" data-preset="21:30" class="preset-time-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-950 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
-              21:30
-            </button>
-            <input
-              id="todo-time"
-              type="time"
-              aria-label="Chọn giờ nhắc tùy ý"
-              class="px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
+  <button
+    id="toggle-todo-form-btn"
+    type="button"
+    aria-expanded="false"
+    aria-controls="todo-form-panel"
+    class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition active:scale-95"
+  >
+    + Thêm công việc
+  </button>
+</div>
 
-          <button
-            type="submit"
-            class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-1.5"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Thêm việc</span>
-          </button>
-        </div>
-      </form>
-    </section>
+<!-- Bộ lọc -->
+<div class="flex items-center justify-between gap-2 mb-4">
+  <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+    <button type="button" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition">
+      Tất cả
+    </button>
+    <button type="button" data-filter="active" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">
+      Chưa xong
+    </button>
+    <button type="button" data-filter="completed" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">
+      Đã xong
+    </button>
+  </div>
 
-    <!-- Thanh Bộ lọc nhanh -->
-    <div class="flex items-center justify-between gap-2 mb-4">
-      <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-        <button type="button" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition">
-          Tất cả
-        </button>
-        <button type="button" data-filter="active" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">
-          Chưa xong
-        </button>
-        <button type="button" data-filter="completed" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">
-          Đã xong
-        </button>
-      </div>
+  <button
+    id="test-sound-btn"
+    type="button"
+    title="Nghe thử chuông nhắc"
+    class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 px-2.5 py-1.5 rounded-xl transition"
+  >
+    🔊 Thử chuông
+  </button>
+</div>
+
+<!-- Danh sách công việc -->
+<ul id="todo-list" class="space-y-2.5">
+  <!-- Các item sẽ được render bằng JavaScript -->
+</ul>
+
+<!-- Trạng thái trống -->
+<div id="empty-state" class="hidden text-center py-12 px-4 rounded-3xl bg-white/60 dark:bg-slate-900/50 border border-dashed border-slate-300 dark:border-slate-800">
+  <div class="text-3xl mb-2">🌙</div>
+  <p id="empty-title" class="text-sm font-medium text-slate-600 dark:text-slate-300">Chưa có việc nào cho tối nay</p>
+  <p id="empty-sub" class="text-xs text-slate-400 dark:text-slate-500 mt-1">Thêm vài đầu việc nhỏ để không bị quên nhé!</p>
+</div>
+
+<!-- Form thêm công việc: mặc định ẩn -->
+<section
+  id="todo-form-panel"
+  class="hidden bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm mt-4 mb-5"
+>
+  <form id="todo-form" class="space-y-2.5">
+    <input
+      id="todo-input"
+      type="text"
+      placeholder="Tên công việc..."
+      autocomplete="off"
+      class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+    />
+
+    <textarea
+      id="todo-desc-input"
+      rows="2"
+      placeholder="Mô tả / Ghi chú (không bắt buộc)..."
+      class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition resize-none"
+    ></textarea>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-xs text-slate-400 dark:text-slate-500 mr-1">Giờ nhắc:</span>
+
+      <button type="button" data-preset="19:30" class="preset-time-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">19:30</button>
+
+      <button type="button" data-preset="20:30" class="preset-time-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">20:30</button>
+
+      <button type="button" data-preset="21:30" class="preset-time-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">21:30</button>
+
+      <input
+        id="todo-time"
+        type="time"
+        aria-label="Chọn giờ nhắc tùy ý"
+        class="px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      />
+    </div>
+
+    <div class="flex justify-end gap-2 pt-1">
+      <button
+        id="cancel-todo-form-btn"
+        type="button"
+        class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold transition"
+      >
+        Hủy
+      </button>
 
       <button
-        id="test-sound-btn"
-        type="button"
-        title="Nghe thử chuông nhắc"
-        class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 px-2.5 py-1.5 rounded-xl transition"
+        type="submit"
+        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition active:scale-95"
       >
-        🔊 Thử chuông
+        + Thêm việc
       </button>
     </div>
-
-    <!-- Danh sách công việc -->
-    <ul id="todo-list" class="space-y-2.5">
-      <!-- Các item sẽ được render bằng JavaScript -->
-    </ul>
-
-    <!-- Trạng thái trống khi chưa có việc -->
-    <div id="empty-state" class="hidden text-center py-12 px-4 rounded-3xl bg-white/60 dark:bg-slate-900/50 border border-dashed border-slate-300 dark:border-slate-800">
-      <div class="text-3xl mb-2">🌙</div>
-      <p id="empty-title" class="text-sm font-medium text-slate-600 dark:text-slate-300">Chưa có việc nào cho tối nay</p>
-      <p id="empty-sub" class="text-xs text-slate-400 dark:text-slate-500 mt-1">Thêm vài đầu việc nhỏ bên trên để không bị quên nhé!</p>
-    </div>
-
+  </form>
+</section>
     <!-- Thanh công cụ dọn dẹp phía dưới -->
     <footer id="footer-actions" class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
       <button
@@ -520,6 +536,9 @@
     const progressTextEl = document.getElementById('progress-text');
     const progressBarEl = document.getElementById('progress-bar');
     const todoForm = document.getElementById('todo-form');
+    const todoFormPanel = document.getElementById('todo-form-panel');
+    const toggleTodoFormBtn = document.getElementById('toggle-todo-form-btn');
+    const cancelTodoFormBtn = document.getElementById('cancel-todo-form-btn');
     const todoInput = document.getElementById('todo-input');
     const todoDescInput = document.getElementById('todo-desc-input');
     const todoTimeInput = document.getElementById('todo-time');
@@ -1310,7 +1329,27 @@
       saveTodos();
       renderTodos();
     }
+// Mở / đóng form thêm công việc
+function closeTodoForm() {
+  todoFormPanel.classList.add('hidden');
+  toggleTodoFormBtn.textContent = '+ Thêm công việc';
+  toggleTodoFormBtn.setAttribute('aria-expanded', 'false');
+}
 
+toggleTodoFormBtn.addEventListener('click', () => {
+  const isHidden = todoFormPanel.classList.contains('hidden');
+
+  if (isHidden) {
+    todoFormPanel.classList.remove('hidden');
+    toggleTodoFormBtn.textContent = '− Đóng form';
+    toggleTodoFormBtn.setAttribute('aria-expanded', 'true');
+    todoInput.focus();
+  } else {
+    closeTodoForm();
+  }
+});
+
+cancelTodoFormBtn.addEventListener('click', closeTodoForm);
     // Xử lý submit form thêm mới (hỗ trợ Enter ở ô Title và Ctrl+Enter ở ô Description)
     todoForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1323,7 +1362,7 @@
       todoDescInput.value = '';
       todoTimeInput.value = '';
       clearPresetHighlight();
-      todoInput.focus();
+      closeTodoForm();
     });
 
     todoDescInput.addEventListener('keydown', (e) => {

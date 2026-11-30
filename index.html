@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Việc cần làm tối nay</title>
+  <title>Việc cần làm</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -84,7 +84,7 @@
       spellcheck="false"
       title="Bấm để đổi tiêu đề danh sách"
       class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white rounded-xl px-1.5 -mx-1.5 py-0.5 border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 transition cursor-text truncate"
-    >Việc cần làm tối nay</h1>
+    >Việc cần làm</h1>
 
     <span class="text-slate-400 dark:text-slate-500 opacity-70 shrink-0 pointer-events-none">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -186,7 +186,7 @@
     </div>
   </div>
 </header>
-    <!-- Thẻ Tiến độ hoàn thành tối nay (Có trạng thái ăn mừng khi hoàn thành 100%) -->
+    <!-- Thẻ Tiến độ hoàn thành (Có trạng thái ăn mừng khi hoàn thành 100%) -->
     <section
       id="progress-card"
       class="relative overflow-hidden bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm mb-5 transition-all duration-500"
@@ -213,9 +213,9 @@
             </svg>
           </span>
           <div>
-            <span id="progress-label" class="font-semibold text-slate-700 dark:text-slate-200 block">Tiến độ tối nay</span>
+            <span id="progress-label" class="font-semibold text-slate-700 dark:text-slate-200 block">Tiến độ công việc</span>
             <span id="celebrate-subtitle" class="hidden text-xs font-medium text-emerald-600 dark:text-emerald-300">
-              Tuyệt vời! Bạn đã hoàn thành hết việc tối nay 🎉
+              Tuyệt vời! Bạn đã hoàn thành 100% công việc 🎉
             </span>
           </div>
         </div>
@@ -241,7 +241,7 @@
 <!-- Tiêu đề danh sách + nút mở form -->
 <div class="flex items-center justify-between gap-3 mb-3">
   <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">
-    Công việc tối nay
+    Danh sách
   </h2>
 
   <button
@@ -287,7 +287,7 @@
 <!-- Trạng thái trống -->
 <div id="empty-state" class="hidden text-center py-12 px-4 rounded-3xl bg-white/60 dark:bg-slate-900/50 border border-dashed border-slate-300 dark:border-slate-800">
   <div class="text-3xl mb-2">🌙</div>
-  <p id="empty-title" class="text-sm font-medium text-slate-600 dark:text-slate-300">Chưa có việc nào cho tối nay</p>
+  <p id="empty-title" class="text-sm font-medium text-slate-600 dark:text-slate-300">Chưa có việc nào cho hôm nay</p>
   <p id="empty-sub" class="text-xs text-slate-400 dark:text-slate-500 mt-1">Thêm vài đầu việc nhỏ để không bị quên nhé!</p>
 </div>
 
@@ -453,12 +453,12 @@
 
   <script>
     /**
-     * ỨNG DỤNG TO-DO LIST TỐI NAY (ĐỒNG BỘ ĐÁM MÂY THỜI GIAN THỰC)
+     * ỨNG DỤNG TO-DO LIST HÔM NAY (ĐỒNG BỘ ĐÁM MÂY THỜI GIAN THỰC)
      * Hỗ trợ đồng bộ tức thì giữa Laptop & Điện thoại thông qua Mã đồng bộ (Sync Code)
      * Chạy trực tiếp trên GitHub Pages mà không cần cấu hình server riêng
      */
 
-    const DEFAULT_APP_TITLE = 'Việc cần làm tối nay';
+    const DEFAULT_APP_TITLE = 'Việc cần làm';
     const CLOUD_ENDPOINTS = [
       {
         name: 'ntfy',
@@ -1523,7 +1523,7 @@ cancelTodoFormBtn.addEventListener('click', closeTodoForm);
         celebrateSmileyEl.classList.add('hidden');
         celebrateSmileyEl.classList.remove('inline-flex');
         celebrateSubtitleEl.classList.add('hidden');
-        progressLabelEl.textContent = 'Tiến độ tối nay';
+        progressLabelEl.textContent = 'Tiến độ công việc';
         progressLabelEl.classList.add('text-slate-700', 'dark:text-slate-200');
         progressLabelEl.classList.remove('text-emerald-800', 'dark:text-emerald-200');
 
@@ -1562,10 +1562,10 @@ cancelTodoFormBtn.addEventListener('click', closeTodoForm);
           emptyTitleEl.textContent = 'Chưa có việc nào hoàn thành';
           emptySubEl.textContent = 'Tick vào ô tròn bên trái khi bạn làm xong nhé.';
         } else if (currentFilter === 'active' && total > 0) {
-          emptyTitleEl.textContent = 'Tuyệt vời! Bạn đã xong hết việc tối nay 🎉';
+          emptyTitleEl.textContent = 'Tuyệt vời! Bạn đã xong hết 100% công việc 🎉';
           emptySubEl.textContent = 'Nghỉ ngơi sớm hoặc bấm "Làm mới cho tối mai" nhé.';
         } else {
-          emptyTitleEl.textContent = 'Chưa có việc nào cho tối nay';
+          emptyTitleEl.textContent = 'Chưa có việc nào cho hôm nay';
           emptySubEl.textContent = 'Thêm vài đầu việc nhỏ bên trên để không bị quên nhé!';
         }
         return;

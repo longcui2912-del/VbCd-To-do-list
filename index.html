@@ -620,13 +620,13 @@
       syncStatusDot.classList.remove('bg-emerald-400', 'bg-amber-400', 'bg-rose-500', 'animate-pulse');
       if (state === 'connected') {
         syncStatusDot.classList.add('bg-emerald-400');
-        syncStatusText.textContent = 'Đã đồng bộ Cloud';
+        syncStatusText.textContent = 'Synced';
       } else if (state === 'connecting') {
         syncStatusDot.classList.add('bg-amber-400', 'animate-pulse');
-        syncStatusText.textContent = 'Đang đồng bộ...';
+        syncStatusText.textContent = 'Connecting...';
       } else {
         syncStatusDot.classList.add('bg-rose-500');
-        syncStatusText.textContent = 'Chưa kết nối Cloud';
+        syncStatusText.textContent = 'Pending';
       }
     }
 

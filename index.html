@@ -452,9 +452,19 @@
      */
 
     const DEFAULT_APP_TITLE = 'Việc cần làm tối nay';
-    const CLOUD_SYNC_ENDPOINT = 'https://ntfy.sh';
-    const CLOUD_TOPIC_PREFIX = 'vbcd-tonight-todo-sync-v1-';
+    const CLOUD_ENDPOINTS = [
+      {
+        name: 'ntfy',
+        getUrl: (code) => `https://ntfy.sh/vbcd-tonight-todo-sync-v2-${encodeURIComponent(code.toLowerCase())}`,
+      },
+      {
+        name: 'kvdb',
+        getUrl: (code) => `https://kvdb.io/A9xK7mP2qR8vL4nW6jT3yB/vbcd_todo_${encodeURIComponent(code.toLowerCase())}`,
+      }
+    ];
     const LOCAL_SYNC_CODE_KEY = 'vbcd_tonight_sync_code';
+    const LOCAL_THEME_KEY = 'vbcd_tonight_theme';
+    const LOCAL_NOTIFY_MODE_KEY = 'vbcd_tonight_notify_mode';
 
     // Danh sách 3 chế độ thông báo xoay vòng
     const NOTIFY_MODES = ['ring_vibrate', 'vibrate', 'silent'];
@@ -616,7 +626,7 @@
         syncStatusText.textContent = 'Đang đồng bộ...';
       } else {
         syncStatusDot.classList.add('bg-rose-500');
-        syncStatusText.textContent = 'Mất kết nối mạng';
+        syncStatusText.textContent = 'Chưa kết nối Cloud';
       }
     }
 
@@ -629,7 +639,11 @@
     }
 
     function getCloudTopicUrl(code) {
-      return `${CLOUD_SYNC_ENDPOINT}/${CLOUD_TOPIC_PREFIX}${encodeURIComponent(code.toLowerCase())}`;
+      return CLOUD_ENDPOINTS[0].getUrl(code);
+    }
+
+    function getFallbackKvUrl(code) {
+      return CLOUD_ENDPOINTS[1].getUrl(code);
     }
 
     function applyRemoteState(data) {
@@ -681,60 +695,97 @@
         updatedAt: localUpdatedAt,
         updatedBy: deviceClientId,
       };
+      const serialized = JSON.stringify(payload);
       lastSyncedPayloadHash = JSON.stringify({ t: payload.appTitle, list: payload.todos });
 
-      try {
-        const res = await fetch(getCloudTopicUrl(syncCode), {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Title': 'TodoSync',
-          },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          updateSyncStatusUI('connected', syncCode);
-        } else {
-          updateSyncStatusUI('offline', syncCode);
-        }
-      } catch (err) {
-        console.error('Lỗi đẩy dữ liệu lên Cloud:', err);
+      let anySuccess = false;
+
+      // Đẩy song song lên cả 2 kênh Cloud dự phòng để đảm bảo xuyên suốt trên mọi nhà mạng
+      const pushNtfy = fetch(getCloudTopicUrl(syncCode), {
+        method: 'POST',
+        body: serialized,
+      }).then((res) => {
+        if (res.ok) anySuccess = true;
+      }).catch(() => {});
+
+      const pushKv = fetch(getFallbackKvUrl(syncCode), {
+        method: 'POST',
+        body: serialized,
+      }).then((res) => {
+        if (res.ok) anySuccess = true;
+      }).catch(() => {});
+
+      await Promise.all([pushNtfy, pushKv]);
+
+      if (anySuccess) {
+        updateSyncStatusUI('connected', syncCode);
+      } else {
         updateSyncStatusUI('offline', syncCode);
       }
     }
 
     async function fetchLatestFromCloud(code) {
-      try {
-        const res = await fetch(`${getCloudTopicUrl(code)}/json?poll=1&since=all`, {
-          cache: 'no-store',
-        });
-        if (!res.ok) return false;
-        const text = await res.text();
-        updateSyncStatusUI('connected', code);
-        const lines = text.trim().split('\n').filter(Boolean);
-        let latestPayload = null;
-        for (const line of lines) {
-          try {
-            const eventObj = JSON.parse(line);
-            if (eventObj && eventObj.event === 'message' && typeof eventObj.message === 'string') {
-              const parsed = JSON.parse(eventObj.message);
-              if (parsed && Array.isArray(parsed.todos)) {
-                if (!latestPayload || (parsed.updatedAt || 0) >= (latestPayload.updatedAt || 0)) {
-                  latestPayload = parsed;
+      let latestPayload = null;
+      let anyReachable = false;
+
+      // 1. Kiểm tra kênh ntfy (real-time history)
+      const fetchNtfy = fetch(`${getCloudTopicUrl(code)}/json?poll=1&since=all`, {
+        cache: 'no-store',
+      })
+        .then(async (res) => {
+          if (!res.ok) return;
+          anyReachable = true;
+          const text = await res.text();
+          const lines = text.trim().split('\n').filter(Boolean);
+          for (const line of lines) {
+            try {
+              const eventObj = JSON.parse(line);
+              if (eventObj && eventObj.event === 'message' && typeof eventObj.message === 'string') {
+                const parsed = JSON.parse(eventObj.message);
+                if (parsed && Array.isArray(parsed.todos)) {
+                  if (!latestPayload || (parsed.updatedAt || 0) >= (latestPayload.updatedAt || 0)) {
+                    latestPayload = parsed;
+                  }
                 }
               }
+            } catch (e) {}
+          }
+        })
+        .catch(() => {});
+
+      // 2. Kiểm tra kênh kvdb dự phòng
+      const fetchKv = fetch(getFallbackKvUrl(code), {
+        cache: 'no-store',
+      })
+        .then(async (res) => {
+          if (res.status === 404) {
+            anyReachable = true;
+            return;
+          }
+          if (!res.ok) return;
+          anyReachable = true;
+          const parsed = await res.json();
+          if (parsed && Array.isArray(parsed.todos)) {
+            if (!latestPayload || (parsed.updatedAt || 0) >= (latestPayload.updatedAt || 0)) {
+              latestPayload = parsed;
             }
-          } catch (e) {}
-        }
-        if (latestPayload) {
-          applyRemoteState(latestPayload);
-          return true;
-        }
-        return false;
-      } catch (err) {
+          }
+        })
+        .catch(() => {});
+
+      await Promise.all([fetchNtfy, fetchKv]);
+
+      if (anyReachable) {
+        updateSyncStatusUI('connected', code);
+      } else {
         updateSyncStatusUI('offline', code);
-        return false;
       }
+
+      if (latestPayload) {
+        applyRemoteState(latestPayload);
+        return true;
+      }
+      return false;
     }
 
     async function subscribeToSyncRoom(code, isManualJoin = false) {
@@ -877,8 +928,19 @@
 
     // --- 1. QUẢN LÝ GIAO DIỆN SÁNG / TỐI (APPLE PILL SLIDER) ---
     function initTheme() {
-      isDarkTheme = true;
-      htmlEl.classList.add('dark');
+      try {
+        const savedTheme = localStorage.getItem(LOCAL_THEME_KEY);
+        if (savedTheme === 'light') {
+          isDarkTheme = false;
+          htmlEl.classList.remove('dark');
+        } else {
+          isDarkTheme = true;
+          htmlEl.classList.add('dark');
+        }
+      } catch (e) {
+        isDarkTheme = true;
+        htmlEl.classList.add('dark');
+      }
       updateThemeIcons();
     }
 
@@ -901,6 +963,9 @@
     themeBtn.addEventListener('click', () => {
       htmlEl.classList.toggle('dark');
       isDarkTheme = htmlEl.classList.contains('dark');
+      try {
+        localStorage.setItem(LOCAL_THEME_KEY, isDarkTheme ? 'dark' : 'light');
+      } catch (e) {}
       updateThemeIcons();
     });
 
@@ -1028,7 +1093,16 @@
     }
 
     function initNotifyMode() {
-      notifyMode = 'ring_vibrate';
+      try {
+        const savedMode = localStorage.getItem(LOCAL_NOTIFY_MODE_KEY);
+        if (savedMode && NOTIFY_MODES.includes(savedMode)) {
+          notifyMode = savedMode;
+        } else {
+          notifyMode = 'ring_vibrate';
+        }
+      } catch (e) {
+        notifyMode = 'ring_vibrate';
+      }
       updateNotificationUI();
     }
 
@@ -1071,6 +1145,9 @@
       // Xoay vòng 3 trạng thái: ring_vibrate -> vibrate -> silent -> ring_vibrate
       const nextIndex = (NOTIFY_MODES.indexOf(notifyMode) + 1) % NOTIFY_MODES.length;
       notifyMode = NOTIFY_MODES[nextIndex];
+      try {
+        localStorage.setItem(LOCAL_NOTIFY_MODE_KEY, notifyMode);
+      } catch (e) {}
       updateNotificationUI();
 
       // Hiệu ứng rung nhẹ phản hồi trên nút khi chuyển sang trạng thái có rung

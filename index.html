@@ -357,13 +357,13 @@
         Xóa các việc đã xong
       </button>
 
-      <!-- Nút Làm mới cho tối mai với xác nhận 2 bước an toàn (không dùng confirm()) -->
+      <!-- Nút Làm mới danh sách với xác nhận 2 bước an toàn (không dùng confirm()) -->
       <button
         id="reset-tomorrow-btn"
         type="button"
         class="px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-amber-300 dark:hover:border-amber-800 hover:text-amber-600 dark:hover:text-amber-400 transition active:scale-95"
       >
-        Làm mới cho tối mai
+        Làm mới danh sách
       </button>
     </footer>
 
@@ -1449,7 +1449,7 @@ cancelTodoFormBtn.addEventListener('click', closeTodoForm);
         resetTomorrowBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
         resetConfirmTimer = setTimeout(() => {
           resetConfirmPending = false;
-          resetTomorrowBtn.textContent = 'Làm mới cho tối mai';
+          resetTomorrowBtn.textContent = 'Làm mới danh sách';
           resetTomorrowBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
         }, 3500);
       } else {

@@ -1260,16 +1260,16 @@
       todos = [
         {
           id: Date.now() - 2000,
-          title: 'Chốt ý tưởng & viết mở đầu video YouTube',
-          description: 'Tập trung 15 giây đầu gây tò mò, chia nhỏ các cảnh 3 giây.',
+          title: 'Title mẫu 1',
+          description: 'Mô tả mẫu 1',
           time: '20:30',
           completed: false,
           reminded: false,
         },
         {
           id: Date.now() - 1000,
-          title: 'Tạo voice ElevenLabs & ảnh Google Flow',
-          description: 'Xuất file âm thanh và kiểm tra đồng bộ nhịp chuyển cảnh.',
+          title: 'Title mẫu 2',
+          description: 'Mô tả mẫu 2',
           time: '21:30',
           completed: false,
           reminded: false,
@@ -1437,7 +1437,7 @@ cancelTodoFormBtn.addEventListener('click', closeTodoForm);
       showToast(`Đã dọn sạch ${completedCount} việc đã xong.`);
     });
 
-    // Làm mới cho tối mai (xác nhận 2 chạm ngay trên nút, không dùng confirm())
+    // Làm mới danh sách (xác nhận 2 chạm ngay trên nút, không dùng confirm())
     resetTomorrowBtn.addEventListener('click', () => {
       if (todos.length === 0) {
         showToast('Danh sách hiện đang trống sẵn rồi.');
@@ -1455,12 +1455,12 @@ cancelTodoFormBtn.addEventListener('click', closeTodoForm);
       } else {
         clearTimeout(resetConfirmTimer);
         resetConfirmPending = false;
-        resetTomorrowBtn.textContent = 'Làm mới cho tối mai';
+        resetTomorrowBtn.textContent = 'Làm mới danh sách';
         resetTomorrowBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
         todos = [];
         saveTodos();
         renderTodos();
-        showToast('Đã làm mới danh sách cho tối mai!');
+        showToast('Đã làm mới danh sách!');
       }
     });
 
@@ -1575,7 +1575,7 @@ cancelTodoFormBtn.addEventListener('click', closeTodoForm);
           emptySubEl.textContent = 'Tick vào ô tròn bên trái khi bạn làm xong nhé.';
         } else if (currentFilter === 'active' && total > 0) {
           emptyTitleEl.textContent = 'Tuyệt vời! Bạn đã xong hết 100% công việc 🎉';
-          emptySubEl.textContent = 'Nghỉ ngơi sớm hoặc bấm "Làm mới cho tối mai" nhé.';
+          emptySubEl.textContent = 'Nghỉ ngơi sớm hoặc bấm "Làm mới danh sách" nhé.';
         } else {
           emptyTitleEl.textContent = 'Chưa có việc nào cho hôm nay';
           emptySubEl.textContent = 'Thêm vài đầu việc nhỏ bên trên để không bị quên nhé!';
